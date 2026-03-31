@@ -40,6 +40,9 @@ func (l *Lexer) NextToken() token.Token {
 	case '@':
 		tok = l.newToken(token.AT, l.ch)
 		l.readChar()
+	case ',':
+		tok = l.newToken(token.COMMA, l.ch)
+		l.readChar()
 	case '=':
 		tok = l.newToken(token.EQUAL, l.ch)
 		l.readChar()

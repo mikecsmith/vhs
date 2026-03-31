@@ -39,37 +39,39 @@ type CommandFunc func(c parser.Command, v *VHS) error
 
 // CommandFuncs maps command types to their executable functions.
 var CommandFuncs = map[parser.CommandType]CommandFunc{
-	token.BACKSPACE:   ExecuteKey(input.Backspace),
-	token.DELETE:      ExecuteKey(input.Delete),
-	token.INSERT:      ExecuteKey(input.Insert),
-	token.DOWN:        ExecuteKey(input.ArrowDown),
-	token.ENTER:       ExecuteKey(input.Enter),
-	token.LEFT:        ExecuteKey(input.ArrowLeft),
-	token.RIGHT:       ExecuteKey(input.ArrowRight),
-	token.SPACE:       ExecuteKey(input.Space),
-	token.UP:          ExecuteKey(input.ArrowUp),
-	token.TAB:         ExecuteKey(input.Tab),
-	token.ESCAPE:      ExecuteKey(input.Escape),
-	token.PAGE_UP:     ExecuteKey(input.PageUp),
-	token.PAGE_DOWN:   ExecuteKey(input.PageDown),
-	token.SCROLL_UP:   ExecuteScroll(-1),
-	token.SCROLL_DOWN: ExecuteScroll(1),
-	token.HIDE:        ExecuteHide,
-	token.REQUIRE:     ExecuteRequire,
-	token.SHOW:        ExecuteShow,
-	token.SET:         ExecuteSet,
-	token.OUTPUT:      ExecuteOutput,
-	token.SLEEP:       ExecuteSleep,
-	token.TYPE:        ExecuteType,
-	token.CTRL:        ExecuteCtrl,
-	token.ALT:         ExecuteAlt,
-	token.SHIFT:       ExecuteShift,
-	token.ILLEGAL:     ExecuteNoop,
-	token.SCREENSHOT:  ExecuteScreenshot,
-	token.COPY:        ExecuteCopy,
-	token.PASTE:       ExecutePaste,
-	token.ENV:         ExecuteEnv,
-	token.WAIT:        ExecuteWait,
+	token.BACKSPACE:         ExecuteKey(input.Backspace),
+	token.DELETE:            ExecuteKey(input.Delete),
+	token.INSERT:            ExecuteKey(input.Insert),
+	token.DOWN:              ExecuteKey(input.ArrowDown),
+	token.ENTER:             ExecuteKey(input.Enter),
+	token.LEFT:              ExecuteKey(input.ArrowLeft),
+	token.RIGHT:             ExecuteKey(input.ArrowRight),
+	token.SPACE:             ExecuteKey(input.Space),
+	token.UP:                ExecuteKey(input.ArrowUp),
+	token.TAB:               ExecuteKey(input.Tab),
+	token.ESCAPE:            ExecuteKey(input.Escape),
+	token.PAGE_UP:           ExecuteKey(input.PageUp),
+	token.PAGE_DOWN:         ExecuteKey(input.PageDown),
+	token.SCROLL_UP:         ExecuteScroll(-1),
+	token.SCROLL_DOWN:       ExecuteScroll(1),
+	token.MOUSE_SCROLL_UP:   ExecuteMouseScroll(-1),
+	token.MOUSE_SCROLL_DOWN: ExecuteMouseScroll(1),
+	token.HIDE:              ExecuteHide,
+	token.REQUIRE:           ExecuteRequire,
+	token.SHOW:              ExecuteShow,
+	token.SET:               ExecuteSet,
+	token.OUTPUT:            ExecuteOutput,
+	token.SLEEP:             ExecuteSleep,
+	token.TYPE:              ExecuteType,
+	token.CTRL:              ExecuteCtrl,
+	token.ALT:               ExecuteAlt,
+	token.SHIFT:             ExecuteShift,
+	token.ILLEGAL:           ExecuteNoop,
+	token.SCREENSHOT:        ExecuteScreenshot,
+	token.COPY:              ExecuteCopy,
+	token.PASTE:             ExecutePaste,
+	token.ENV:               ExecuteEnv,
+	token.WAIT:              ExecuteWait,
 }
 
 // ExecuteNoop is a no-op command that does nothing.
@@ -137,6 +139,78 @@ func ExecuteScroll(direction int) CommandFunc {
 				return fmt.Errorf("failed to scroll viewport: %w", err)
 			}
 			time.Sleep(typingSpeed)
+		}
+
+		return nil
+	}
+}
+
+// ExecuteMouseScroll returns a command function that dispatches synthetic mouse
+// wheel events to the terminal. Unlike ExecuteScroll (which scrolls the xterm
+// viewport), this sends WheelEvents that reach applications running inside the
+// terminal — so TUI apps with mouse support will receive scroll input.
+//
+// The direction argument is:
+//
+//	-1 for MouseScrollUp (deltaY < 0)
+//	+1 for MouseScrollDown (deltaY > 0)
+//
+// Coordinates come from Options as "col,row" (1-based cell positions, not
+// pixels). The cell grid depends on terminal dimensions and font size:
+//
+//	cols ≈ Width  / (FontSize × 0.6)
+//	rows ≈ Height / (FontSize × 1.2)
+//
+// When omitted, the event targets the center of the terminal.
+//
+// Each repeat fires a burst of MouseScrollLines events (default 3) to mimic
+// real mouse wheel behaviour, with MouseScrollDelay between each repeat.
+func ExecuteMouseScroll(direction int) CommandFunc {
+	return func(c parser.Command, v *VHS) error {
+		repeat, err := strconv.Atoi(c.Args)
+		if err != nil {
+			repeat = 1
+		}
+
+		// Build coordinate JS: either parsed from Options or default to center.
+		coordJS := "var cx = rect.left + rect.width/2; var cy = rect.top + rect.height/2;"
+		if c.Options != "" {
+			parts := strings.SplitN(c.Options, ",", 2)
+			if len(parts) == 2 {
+				coordJS = fmt.Sprintf(
+					"var cellW = rect.width / term.cols; var cellH = rect.height / term.rows; "+
+						"var cx = rect.left + (%s - 0.5) * cellW; var cy = rect.top + (%s - 0.5) * cellH;",
+					parts[0], parts[1],
+				)
+			}
+		}
+
+		js := fmt.Sprintf(`() => {
+			var el = document.querySelector('.xterm-screen');
+			var rect = el.getBoundingClientRect();
+			%s
+			el.dispatchEvent(new WheelEvent('wheel', {
+				deltaY: %d * 120,
+				clientX: cx,
+				clientY: cy,
+				bubbles: true,
+				cancelable: true
+			}));
+		}`, coordJS, direction)
+
+		linesPerScroll := v.Options.MouseScrollLines
+		delay := v.Options.MouseScrollDelay
+
+		for i := 0; i < repeat; i++ {
+			for j := 0; j < linesPerScroll; j++ {
+				_, err = v.Page.Eval(js)
+				if err != nil {
+					return fmt.Errorf("failed to dispatch mouse scroll event: %w", err)
+				}
+			}
+			if i < repeat-1 {
+				time.Sleep(delay)
+			}
 		}
 
 		return nil
@@ -458,27 +532,29 @@ func ExecutePaste(_ parser.Command, v *VHS) error {
 
 // Settings maps the Set commands to their respective functions.
 var Settings = map[string]CommandFunc{
-	"FontFamily":    ExecuteSetFontFamily,
-	"FontSize":      ExecuteSetFontSize,
-	"Framerate":     ExecuteSetFramerate,
-	"Height":        ExecuteSetHeight,
-	"LetterSpacing": ExecuteSetLetterSpacing,
-	"LineHeight":    ExecuteSetLineHeight,
-	"PlaybackSpeed": ExecuteSetPlaybackSpeed,
-	"Padding":       ExecuteSetPadding,
-	"Theme":         ExecuteSetTheme,
-	"TypingSpeed":   ExecuteSetTypingSpeed,
-	"Width":         ExecuteSetWidth,
-	"Shell":         ExecuteSetShell,
-	"LoopOffset":    ExecuteLoopOffset,
-	"MarginFill":    ExecuteSetMarginFill,
-	"Margin":        ExecuteSetMargin,
-	"WindowBar":     ExecuteSetWindowBar,
-	"WindowBarSize": ExecuteSetWindowBarSize,
-	"BorderRadius":  ExecuteSetBorderRadius,
-	"WaitPattern":   ExecuteSetWaitPattern,
-	"WaitTimeout":   ExecuteSetWaitTimeout,
-	"CursorBlink":   ExecuteSetCursorBlink,
+	"FontFamily":       ExecuteSetFontFamily,
+	"FontSize":         ExecuteSetFontSize,
+	"Framerate":        ExecuteSetFramerate,
+	"Height":           ExecuteSetHeight,
+	"LetterSpacing":    ExecuteSetLetterSpacing,
+	"LineHeight":       ExecuteSetLineHeight,
+	"PlaybackSpeed":    ExecuteSetPlaybackSpeed,
+	"Padding":          ExecuteSetPadding,
+	"Theme":            ExecuteSetTheme,
+	"TypingSpeed":      ExecuteSetTypingSpeed,
+	"Width":            ExecuteSetWidth,
+	"Shell":            ExecuteSetShell,
+	"LoopOffset":       ExecuteLoopOffset,
+	"MarginFill":       ExecuteSetMarginFill,
+	"Margin":           ExecuteSetMargin,
+	"WindowBar":        ExecuteSetWindowBar,
+	"WindowBarSize":    ExecuteSetWindowBarSize,
+	"BorderRadius":     ExecuteSetBorderRadius,
+	"WaitPattern":      ExecuteSetWaitPattern,
+	"WaitTimeout":      ExecuteSetWaitTimeout,
+	"CursorBlink":      ExecuteSetCursorBlink,
+	"MouseScrollLines": ExecuteSetMouseScrollLines,
+	"MouseScrollDelay": ExecuteSetMouseScrollDelay,
 }
 
 // ExecuteSet applies the settings on the running vhs specified by the
@@ -745,6 +821,26 @@ func ExecuteSetCursorBlink(c parser.Command, v *VHS) error {
 		return fmt.Errorf("failed to parse cursor blink: %w", err)
 	}
 
+	return nil
+}
+
+// ExecuteSetMouseScrollLines sets the number of lines per mouse scroll event.
+func ExecuteSetMouseScrollLines(c parser.Command, v *VHS) error {
+	lines, err := strconv.Atoi(c.Args)
+	if err != nil {
+		return fmt.Errorf("failed to parse mouse scroll lines: %w", err)
+	}
+	v.Options.MouseScrollLines = lines
+	return nil
+}
+
+// ExecuteSetMouseScrollDelay sets the delay between mouse scroll repeats.
+func ExecuteSetMouseScrollDelay(c parser.Command, v *VHS) error {
+	delay, err := time.ParseDuration(c.Args)
+	if err != nil {
+		return fmt.Errorf("failed to parse mouse scroll delay: %w", err)
+	}
+	v.Options.MouseScrollDelay = delay
 	return nil
 }
 

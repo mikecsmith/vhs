@@ -28,6 +28,10 @@ Up@50ms
 Down 2
 ScrollUp 4
 ScrollDown@100ms 2
+MouseScrollUp 3 @50,10
+MouseScrollDown 5 @100,20
+MouseScrollUp
+MouseScrollDown 2
 Ctrl+C
 Ctrl+L
 Alt+.
@@ -55,6 +59,10 @@ Wait@100ms /foobar/`
 		{Type: token.DOWN, Options: "", Args: "2"},
 		{Type: token.SCROLL_UP, Options: "", Args: "4"},
 		{Type: token.SCROLL_DOWN, Options: "100ms", Args: "2"},
+		{Type: token.MOUSE_SCROLL_UP, Options: "50,10", Args: "3"},
+		{Type: token.MOUSE_SCROLL_DOWN, Options: "100,20", Args: "5"},
+		{Type: token.MOUSE_SCROLL_UP, Options: "", Args: "1"},
+		{Type: token.MOUSE_SCROLL_DOWN, Options: "", Args: "2"},
 		{Type: token.CTRL, Options: "", Args: "C"},
 		{Type: token.CTRL, Options: "", Args: "L"},
 		{Type: token.ALT, Options: "", Args: "."},
@@ -194,6 +202,12 @@ func TestParseTapeFile(t *testing.T) {
 		{Type: token.SCROLL_UP, Options: "", Args: "1"},
 		{Type: token.SCROLL_UP, Options: "", Args: "2"},
 		{Type: token.SCROLL_UP, Options: "1s", Args: "3"},
+		{Type: token.MOUSE_SCROLL_DOWN, Options: "", Args: "1"},
+		{Type: token.MOUSE_SCROLL_DOWN, Options: "", Args: "2"},
+		{Type: token.MOUSE_SCROLL_DOWN, Options: "100,20", Args: "3"},
+		{Type: token.MOUSE_SCROLL_UP, Options: "", Args: "1"},
+		{Type: token.MOUSE_SCROLL_UP, Options: "", Args: "2"},
+		{Type: token.MOUSE_SCROLL_UP, Options: "50,10", Args: "3"},
 		{Type: token.DOWN, Options: "", Args: "1"},
 		{Type: token.DOWN, Options: "", Args: "2"},
 		{Type: token.DOWN, Options: "1s", Args: "3"},

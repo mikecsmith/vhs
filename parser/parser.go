@@ -41,6 +41,8 @@ var CommandTypes = []CommandType{
 	token.PAGE_DOWN,
 	token.SCROLL_UP,
 	token.SCROLL_DOWN,
+	token.MOUSE_SCROLL_UP,
+	token.MOUSE_SCROLL_DOWN,
 	token.RIGHT,
 	token.SET,
 	token.OUTPUT,
@@ -153,6 +155,9 @@ func (p *Parser) parseCommand() []Command {
 		token.SCROLL_UP,
 		token.SCROLL_DOWN:
 		return []Command{p.parseKeypress(p.cur.Type)}
+	case token.MOUSE_SCROLL_UP,
+		token.MOUSE_SCROLL_DOWN:
+		return []Command{p.parseMouseScroll(p.cur.Type)}
 	case token.SET:
 		return []Command{p.parseSet()}
 	case token.OUTPUT:
@@ -410,6 +415,43 @@ func (p *Parser) parseKeypress(ct token.Type) Command {
 	return cmd
 }
 
+// parseMouseScroll parses a mouse scroll command with an optional repeat count
+// and optional @X,Y coordinates.
+//
+//	MouseScrollUp [count] [@X,Y]
+//	MouseScrollDown [count] [@X,Y]
+func (p *Parser) parseMouseScroll(ct token.Type) Command {
+	cmd := Command{Type: CommandType(ct)}
+	cmd.Args = p.parseRepeat()
+
+	if p.peek.Type == token.AT {
+		p.nextToken()
+		if p.peek.Type != token.NUMBER {
+			p.errors = append(p.errors, NewError(p.cur, "Expected X coordinate after @"))
+			return cmd
+		}
+		x := p.peek.Literal
+		p.nextToken()
+
+		if p.peek.Type != token.COMMA {
+			p.errors = append(p.errors, NewError(p.cur, "Expected comma between coordinates"))
+			return cmd
+		}
+		p.nextToken()
+
+		if p.peek.Type != token.NUMBER {
+			p.errors = append(p.errors, NewError(p.cur, "Expected Y coordinate after comma"))
+			return cmd
+		}
+		y := p.peek.Literal
+		p.nextToken()
+
+		cmd.Options = x + "," + y
+	}
+
+	return cmd
+}
+
 // parseOutput parses an output command.
 // An output command takes a file path to which to output.
 //
@@ -470,16 +512,15 @@ func (p *Parser) parseSet() Command {
 		if p.peek.Type == token.PERCENT {
 			p.nextToken()
 		}
-	case token.TYPING_SPEED:
+	case token.TYPING_SPEED, token.MOUSE_SCROLL_DELAY:
 		cmd.Args = p.peek.Literal
 		p.nextToken()
-		// Allow TypingSpeed to have bare units (e.g. 10ms)
-		// Set TypingSpeed 10ms
+		// Allow bare units (e.g. 10ms, 100ms)
 		if p.peek.Type == token.MILLISECONDS ||
 			p.peek.Type == token.SECONDS {
 			cmd.Args += p.peek.Literal
 			p.nextToken()
-		} else if cmd.Options == "TypingSpeed" {
+		} else if cmd.Options == "TypingSpeed" || cmd.Options == "MouseScrollDelay" {
 			cmd.Args += "s"
 		}
 	case token.WINDOW_BAR:

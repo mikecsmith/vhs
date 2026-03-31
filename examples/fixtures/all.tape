@@ -93,6 +93,14 @@ ScrollUp
 ScrollUp 2
 ScrollUp@1 3
 
+MouseScrollDown
+MouseScrollDown 2
+MouseScrollDown 3 @100,20
+
+MouseScrollUp
+MouseScrollUp 2
+MouseScrollUp 3 @50,10
+
 Down
 Down 2
 Down@1 3

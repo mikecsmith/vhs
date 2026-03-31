@@ -43,6 +43,8 @@ The following is a list of all possible commands in VHS:
 * %PageDown% [repeat]
 * %ScrollUp% [repeat]
 * %ScrollDown% [repeat]
+* %MouseScrollUp% [repeat] [@col,row]
+* %MouseScrollDown% [repeat] [@col,row]
 * %Hide%
 * %Show%
 * %Wait%[+Screen][@<timeout>] /<regexp>/
@@ -77,6 +79,8 @@ The following is a list of all possible setting commands in VHS:
 * Set %PlaybackSpeed% <float>
 * Set %WaitTimeout% <time>
 * Set %WaitPattern% <regexp>
+* Set %MouseScrollLines% <number>
+* Set %MouseScrollDelay% <time>
 `
 	manBugs = "See GitHub Issues: <https://github.com/charmbracelet/vhs/issues>"
 

@@ -26,6 +26,8 @@
 #   Set WindowBar <string>          Set window bar type. (one of: Rings, RingsRight, Colorful, ColorfulRight)
 #   Set WindowBarSize <number>      Set window bar size, in pixels. Default is 40.
 #   Set TypingSpeed <time>          Set the typing speed of the terminal. Default is 50ms.
+#   Set MouseScrollLines <number>  Lines per mouse scroll event. Default is 1.
+#   Set MouseScrollDelay <time>    Delay between mouse scroll repeats. Default is 30ms.
 #
 # Sleep:
 #   Sleep <time>                    Sleep for a set amount of <time> in seconds
@@ -56,6 +58,14 @@
 #   Show                            Show the subsequent commands in the output
 #   ScrollUp[@<time>] [number]      Scroll terminal viewport up by rows
 #   ScrollDown[@<time>] [number]    Scroll terminal viewport down by rows
+#   MouseScrollUp [number] [@col,row]  Send mouse wheel up to the app
+#   MouseScrollDown [number] [@col,row] Send mouse wheel down to the app
+#
+#   Coordinates are 1-based cell positions (column, row), not pixels.
+#   Columns and rows depend on terminal dimensions and font size:
+#     cols ≈ Width  / (FontSize × 0.6)
+#     rows ≈ Height / (FontSize × 1.2)
+#   Defaults to center of terminal when omitted.
 
 Output examples/demo.gif
 

@@ -37,31 +37,35 @@ type VHS struct {
 
 // Options is the set of options for the setup.
 type Options struct {
-	Shell         Shell
-	FontFamily    string
-	FontSize      int
-	LetterSpacing float64
-	LineHeight    float64
-	TypingSpeed   time.Duration
-	Theme         Theme
-	Test          TestOptions
-	Video         VideoOptions
-	LoopOffset    float64
-	WaitTimeout   time.Duration
-	WaitPattern   *regexp.Regexp
-	CursorBlink   bool
-	Screenshot    ScreenshotOptions
-	Style         StyleOptions
+	Shell            Shell
+	FontFamily       string
+	FontSize         int
+	LetterSpacing    float64
+	LineHeight       float64
+	TypingSpeed      time.Duration
+	Theme            Theme
+	Test             TestOptions
+	Video            VideoOptions
+	LoopOffset       float64
+	WaitTimeout      time.Duration
+	WaitPattern      *regexp.Regexp
+	CursorBlink      bool
+	MouseScrollLines int
+	MouseScrollDelay time.Duration
+	Screenshot       ScreenshotOptions
+	Style            StyleOptions
 }
 
 const (
-	defaultFontSize      = 22
-	defaultTypingSpeed   = 50 * time.Millisecond
-	defaultLineHeight    = 1.0
-	defaultLetterSpacing = 1.0
-	fontsSeparator       = ","
-	defaultCursorBlink   = true
-	defaultWaitTimeout   = 15 * time.Second
+	defaultFontSize         = 22
+	defaultTypingSpeed      = 50 * time.Millisecond
+	defaultLineHeight       = 1.0
+	defaultLetterSpacing    = 1.0
+	fontsSeparator          = ","
+	defaultCursorBlink      = true
+	defaultMouseScrollLines = 1
+	defaultMouseScrollDelay = 30 * time.Millisecond
+	defaultWaitTimeout      = 15 * time.Second
 )
 
 var defaultWaitPattern = regexp.MustCompile(">$")
@@ -95,18 +99,20 @@ func DefaultVHSOptions() Options {
 	screenshot := NewScreenshotOptions(video.Input, style)
 
 	return Options{
-		FontFamily:    defaultFontFamily,
-		FontSize:      defaultFontSize,
-		LetterSpacing: defaultLetterSpacing,
-		LineHeight:    defaultLineHeight,
-		TypingSpeed:   defaultTypingSpeed,
-		Shell:         Shells[defaultShell],
-		Theme:         DefaultTheme,
-		CursorBlink:   defaultCursorBlink,
-		Video:         video,
-		Screenshot:    screenshot,
-		WaitTimeout:   defaultWaitTimeout,
-		WaitPattern:   defaultWaitPattern,
+		FontFamily:       defaultFontFamily,
+		FontSize:         defaultFontSize,
+		LetterSpacing:    defaultLetterSpacing,
+		LineHeight:       defaultLineHeight,
+		TypingSpeed:      defaultTypingSpeed,
+		Shell:            Shells[defaultShell],
+		Theme:            DefaultTheme,
+		CursorBlink:      defaultCursorBlink,
+		MouseScrollLines: defaultMouseScrollLines,
+		MouseScrollDelay: defaultMouseScrollDelay,
+		Video:            video,
+		Screenshot:       screenshot,
+		WaitTimeout:      defaultWaitTimeout,
+		WaitPattern:      defaultWaitPattern,
 	}
 }
 

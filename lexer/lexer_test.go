@@ -21,6 +21,8 @@ Sleep 1
 Right@100ms 3
 ScrollUp 3
 ScrollDown@100ms 2
+MouseScrollUp 3 @50,10
+MouseScrollDown 5 @100,20
 Sleep 500ms
 Ctrl+C
 Enter
@@ -74,6 +76,18 @@ Wait+Screen@1m /foo\\\/bar/`
 		{token.NUMBER, "100"},
 		{token.MILLISECONDS, "ms"},
 		{token.NUMBER, "2"},
+		{token.MOUSE_SCROLL_UP, "MouseScrollUp"},
+		{token.NUMBER, "3"},
+		{token.AT, "@"},
+		{token.NUMBER, "50"},
+		{token.COMMA, ","},
+		{token.NUMBER, "10"},
+		{token.MOUSE_SCROLL_DOWN, "MouseScrollDown"},
+		{token.NUMBER, "5"},
+		{token.AT, "@"},
+		{token.NUMBER, "100"},
+		{token.COMMA, ","},
+		{token.NUMBER, "20"},
 		{token.SLEEP, "Sleep"},
 		{token.NUMBER, "500"},
 		{token.MILLISECONDS, "ms"},
@@ -338,6 +352,24 @@ func TestLexTapeFile(t *testing.T) {
 		{token.AT, "@"},
 		{token.NUMBER, "1"},
 		{token.NUMBER, "3"},
+		{token.MOUSE_SCROLL_DOWN, "MouseScrollDown"},
+		{token.MOUSE_SCROLL_DOWN, "MouseScrollDown"},
+		{token.NUMBER, "2"},
+		{token.MOUSE_SCROLL_DOWN, "MouseScrollDown"},
+		{token.NUMBER, "3"},
+		{token.AT, "@"},
+		{token.NUMBER, "100"},
+		{token.COMMA, ","},
+		{token.NUMBER, "20"},
+		{token.MOUSE_SCROLL_UP, "MouseScrollUp"},
+		{token.MOUSE_SCROLL_UP, "MouseScrollUp"},
+		{token.NUMBER, "2"},
+		{token.MOUSE_SCROLL_UP, "MouseScrollUp"},
+		{token.NUMBER, "3"},
+		{token.AT, "@"},
+		{token.NUMBER, "50"},
+		{token.COMMA, ","},
+		{token.NUMBER, "10"},
 		{token.DOWN, "Down"},
 		{token.DOWN, "Down"},
 		{token.NUMBER, "2"},

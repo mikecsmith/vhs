@@ -20,6 +20,7 @@ type Token struct {
 // Tokens for the VHS language.
 const (
 	AT        = "@"
+	COMMA     = ","
 	EQUAL     = "="
 	PLUS      = "+"
 	PERCENT   = "%"
@@ -42,23 +43,25 @@ const (
 	EOF     = "EOF"
 	ILLEGAL = "ILLEGAL"
 
-	ALT         = "ALT"
-	BACKSPACE   = "BACKSPACE"
-	CTRL        = "CTRL"
-	DELETE      = "DELETE"
-	END         = "END"
-	ENTER       = "ENTER"
-	ESCAPE      = "ESCAPE"
-	HOME        = "HOME"
-	INSERT      = "INSERT"
-	PAGE_DOWN   = "PAGE_DOWN"
-	PAGE_UP     = "PAGE_UP"
-	SCROLL_DOWN = "SCROLL_DOWN"
-	SCROLL_UP   = "SCROLL_UP"
-	SLEEP       = "SLEEP"
-	SPACE       = "SPACE"
-	TAB         = "TAB"
-	SHIFT       = "SHIFT"
+	ALT               = "ALT"
+	BACKSPACE         = "BACKSPACE"
+	CTRL              = "CTRL"
+	DELETE            = "DELETE"
+	END               = "END"
+	ENTER             = "ENTER"
+	ESCAPE            = "ESCAPE"
+	HOME              = "HOME"
+	INSERT            = "INSERT"
+	PAGE_DOWN         = "PAGE_DOWN"
+	PAGE_UP           = "PAGE_UP"
+	SCROLL_DOWN       = "SCROLL_DOWN"
+	SCROLL_UP         = "SCROLL_UP"
+	MOUSE_SCROLL_DOWN = "MOUSE_SCROLL_DOWN"
+	MOUSE_SCROLL_UP   = "MOUSE_SCROLL_UP"
+	SLEEP             = "SLEEP"
+	SPACE             = "SPACE"
+	TAB               = "TAB"
+	SHIFT             = "SHIFT"
 
 	COMMENT = "COMMENT"
 	NUMBER  = "NUMBER"
@@ -72,103 +75,109 @@ const (
 	RIGHT = "RIGHT"
 	UP    = "UP"
 
-	HIDE            = "HIDE"
-	OUTPUT          = "OUTPUT"
-	REQUIRE         = "REQUIRE"
-	SET             = "SET"
-	SHOW            = "SHOW"
-	SOURCE          = "SOURCE"
-	TYPE            = "TYPE"
-	SCREENSHOT      = "SCREENSHOT"
-	COPY            = "COPY"
-	PASTE           = "PASTE"
-	SHELL           = "SHELL"
-	ENV             = "ENV"
-	FONT_FAMILY     = "FONT_FAMILY"
-	FONT_SIZE       = "FONT_SIZE"
-	FRAMERATE       = "FRAMERATE"
-	PLAYBACK_SPEED  = "PLAYBACK_SPEED"
-	HEIGHT          = "HEIGHT"
-	WIDTH           = "WIDTH"
-	LETTER_SPACING  = "LETTER_SPACING"
-	LINE_HEIGHT     = "LINE_HEIGHT"
-	TYPING_SPEED    = "TYPING_SPEED"
-	PADDING         = "PADDING"
-	THEME           = "THEME"
-	LOOP_OFFSET     = "LOOP_OFFSET"
-	MARGIN_FILL     = "MARGIN_FILL"
-	MARGIN          = "MARGIN"
-	WINDOW_BAR      = "WINDOW_BAR"
-	WINDOW_BAR_SIZE = "WINDOW_BAR_SIZE"
-	BORDER_RADIUS   = "CORNER_RADIUS"
-	WAIT            = "WAIT"
-	WAIT_TIMEOUT    = "WAIT_TIMEOUT"
-	WAIT_PATTERN    = "WAIT_PATTERN"
-	CURSOR_BLINK    = "CURSOR_BLINK"
+	HIDE               = "HIDE"
+	OUTPUT             = "OUTPUT"
+	REQUIRE            = "REQUIRE"
+	SET                = "SET"
+	SHOW               = "SHOW"
+	SOURCE             = "SOURCE"
+	TYPE               = "TYPE"
+	SCREENSHOT         = "SCREENSHOT"
+	COPY               = "COPY"
+	PASTE              = "PASTE"
+	SHELL              = "SHELL"
+	ENV                = "ENV"
+	FONT_FAMILY        = "FONT_FAMILY"
+	FONT_SIZE          = "FONT_SIZE"
+	FRAMERATE          = "FRAMERATE"
+	PLAYBACK_SPEED     = "PLAYBACK_SPEED"
+	HEIGHT             = "HEIGHT"
+	WIDTH              = "WIDTH"
+	LETTER_SPACING     = "LETTER_SPACING"
+	LINE_HEIGHT        = "LINE_HEIGHT"
+	TYPING_SPEED       = "TYPING_SPEED"
+	PADDING            = "PADDING"
+	THEME              = "THEME"
+	LOOP_OFFSET        = "LOOP_OFFSET"
+	MARGIN_FILL        = "MARGIN_FILL"
+	MARGIN             = "MARGIN"
+	WINDOW_BAR         = "WINDOW_BAR"
+	WINDOW_BAR_SIZE    = "WINDOW_BAR_SIZE"
+	BORDER_RADIUS      = "CORNER_RADIUS"
+	WAIT               = "WAIT"
+	WAIT_TIMEOUT       = "WAIT_TIMEOUT"
+	WAIT_PATTERN       = "WAIT_PATTERN"
+	CURSOR_BLINK       = "CURSOR_BLINK"
+	MOUSE_SCROLL_LINES = "MOUSE_SCROLL_LINES"
+	MOUSE_SCROLL_DELAY = "MOUSE_SCROLL_DELAY"
 )
 
 // Keywords maps keyword strings to tokens.
 var Keywords = map[string]Type{
-	"em":            EM,
-	"px":            PX,
-	"ms":            MILLISECONDS,
-	"s":             SECONDS,
-	"m":             MINUTES,
-	"Set":           SET,
-	"Sleep":         SLEEP,
-	"Type":          TYPE,
-	"Enter":         ENTER,
-	"Space":         SPACE,
-	"Backspace":     BACKSPACE,
-	"Delete":        DELETE,
-	"Insert":        INSERT,
-	"Ctrl":          CTRL,
-	"Alt":           ALT,
-	"Shift":         SHIFT,
-	"Down":          DOWN,
-	"Left":          LEFT,
-	"Right":         RIGHT,
-	"Up":            UP,
-	"PageUp":        PAGE_UP,
-	"PageDown":      PAGE_DOWN,
-	"ScrollUp":      SCROLL_UP,
-	"ScrollDown":    SCROLL_DOWN,
-	"Tab":           TAB,
-	"Escape":        ESCAPE,
-	"End":           END,
-	"Hide":          HIDE,
-	"Require":       REQUIRE,
-	"Show":          SHOW,
-	"Output":        OUTPUT,
-	"Shell":         SHELL,
-	"FontFamily":    FONT_FAMILY,
-	"MarginFill":    MARGIN_FILL,
-	"Margin":        MARGIN,
-	"WindowBar":     WINDOW_BAR,
-	"WindowBarSize": WINDOW_BAR_SIZE,
-	"BorderRadius":  BORDER_RADIUS,
-	"FontSize":      FONT_SIZE,
-	"Framerate":     FRAMERATE,
-	"Height":        HEIGHT,
-	"LetterSpacing": LETTER_SPACING,
-	"LineHeight":    LINE_HEIGHT,
-	"PlaybackSpeed": PLAYBACK_SPEED,
-	"TypingSpeed":   TYPING_SPEED,
-	"Padding":       PADDING,
-	"Theme":         THEME,
-	"Width":         WIDTH,
-	"LoopOffset":    LOOP_OFFSET,
-	"WaitTimeout":   WAIT_TIMEOUT,
-	"WaitPattern":   WAIT_PATTERN,
-	"Wait":          WAIT,
-	"Source":        SOURCE,
-	"CursorBlink":   CURSOR_BLINK,
-	"true":          BOOLEAN,
-	"false":         BOOLEAN,
-	"Screenshot":    SCREENSHOT,
-	"Copy":          COPY,
-	"Paste":         PASTE,
-	"Env":           ENV,
+	"em":               EM,
+	"px":               PX,
+	"ms":               MILLISECONDS,
+	"s":                SECONDS,
+	"m":                MINUTES,
+	"Set":              SET,
+	"Sleep":            SLEEP,
+	"Type":             TYPE,
+	"Enter":            ENTER,
+	"Space":            SPACE,
+	"Backspace":        BACKSPACE,
+	"Delete":           DELETE,
+	"Insert":           INSERT,
+	"Ctrl":             CTRL,
+	"Alt":              ALT,
+	"Shift":            SHIFT,
+	"Down":             DOWN,
+	"Left":             LEFT,
+	"Right":            RIGHT,
+	"Up":               UP,
+	"PageUp":           PAGE_UP,
+	"PageDown":         PAGE_DOWN,
+	"ScrollUp":         SCROLL_UP,
+	"ScrollDown":       SCROLL_DOWN,
+	"MouseScrollUp":    MOUSE_SCROLL_UP,
+	"MouseScrollDown":  MOUSE_SCROLL_DOWN,
+	"Tab":              TAB,
+	"Escape":           ESCAPE,
+	"End":              END,
+	"Hide":             HIDE,
+	"Require":          REQUIRE,
+	"Show":             SHOW,
+	"Output":           OUTPUT,
+	"Shell":            SHELL,
+	"FontFamily":       FONT_FAMILY,
+	"MarginFill":       MARGIN_FILL,
+	"Margin":           MARGIN,
+	"WindowBar":        WINDOW_BAR,
+	"WindowBarSize":    WINDOW_BAR_SIZE,
+	"BorderRadius":     BORDER_RADIUS,
+	"FontSize":         FONT_SIZE,
+	"Framerate":        FRAMERATE,
+	"Height":           HEIGHT,
+	"LetterSpacing":    LETTER_SPACING,
+	"LineHeight":       LINE_HEIGHT,
+	"PlaybackSpeed":    PLAYBACK_SPEED,
+	"TypingSpeed":      TYPING_SPEED,
+	"Padding":          PADDING,
+	"Theme":            THEME,
+	"Width":            WIDTH,
+	"LoopOffset":       LOOP_OFFSET,
+	"WaitTimeout":      WAIT_TIMEOUT,
+	"WaitPattern":      WAIT_PATTERN,
+	"Wait":             WAIT,
+	"Source":           SOURCE,
+	"CursorBlink":      CURSOR_BLINK,
+	"MouseScrollLines": MOUSE_SCROLL_LINES,
+	"MouseScrollDelay": MOUSE_SCROLL_DELAY,
+	"true":             BOOLEAN,
+	"false":            BOOLEAN,
+	"Screenshot":       SCREENSHOT,
+	"Copy":             COPY,
+	"Paste":            PASTE,
+	"Env":              ENV,
 }
 
 // IsSetting returns whether a token is a setting.
@@ -177,7 +186,8 @@ func IsSetting(t Type) bool {
 	case SHELL, FONT_FAMILY, FONT_SIZE, LETTER_SPACING, LINE_HEIGHT,
 		FRAMERATE, TYPING_SPEED, THEME, PLAYBACK_SPEED, HEIGHT, WIDTH,
 		PADDING, LOOP_OFFSET, MARGIN_FILL, MARGIN, WINDOW_BAR,
-		WINDOW_BAR_SIZE, BORDER_RADIUS, CURSOR_BLINK, WAIT_TIMEOUT, WAIT_PATTERN:
+		WINDOW_BAR_SIZE, BORDER_RADIUS, CURSOR_BLINK, WAIT_TIMEOUT, WAIT_PATTERN,
+		MOUSE_SCROLL_LINES, MOUSE_SCROLL_DELAY:
 		return true
 	default:
 		return false
@@ -188,7 +198,7 @@ func IsSetting(t Type) bool {
 func IsCommand(t Type) bool {
 	switch t {
 	case TYPE, SLEEP,
-		UP, DOWN, RIGHT, LEFT, PAGE_UP, PAGE_DOWN, SCROLL_UP, SCROLL_DOWN,
+		UP, DOWN, RIGHT, LEFT, PAGE_UP, PAGE_DOWN, SCROLL_UP, SCROLL_DOWN, MOUSE_SCROLL_UP, MOUSE_SCROLL_DOWN,
 		ENTER, BACKSPACE, DELETE, TAB,
 		ESCAPE, HOME, INSERT, END, CTRL, SOURCE, SCREENSHOT, COPY, PASTE, WAIT:
 		return true
